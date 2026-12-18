@@ -1,0 +1,13 @@
+*.pdf
+*.zip
+source-data/
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.log
+*.tsbuildinfo
+.env*
+tmp/
+*.local
+__pycache__/
