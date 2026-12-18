@@ -56,7 +56,7 @@ import { AppContext, useApp } from "./shared";
 import { Timeline, People, Topics, Lesson, Flashcards } from "./study";
 import { Home, Stats, Plan } from "./dashboard";
 import { Tests, Session, Exam, Results, Errors } from "./testing";
-import "@fontsource-variable/manrope";
+import "@fontsource-variable/noto-sans";
 import "./style.css";
 
 const pages = [

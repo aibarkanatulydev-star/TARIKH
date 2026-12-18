@@ -14,7 +14,7 @@
     "format": "prettier --write src/*.tsx src/*.ts src/*.css tests/*.mjs scripts/*.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/manrope": "^5.2.0",
+    "@fontsource-variable/noto-sans": "^5.3.1",
     "idb-keyval": "^6.2.2",
     "lucide-react": "^0.540.0",
     "react": "^19.1.0",
