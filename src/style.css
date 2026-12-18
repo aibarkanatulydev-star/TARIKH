@@ -71,22 +71,21 @@ strong {
   line-height: 1.32;
 }
 b,
-strong {
-  font-weight: 600;
+strong,
+th,
+optgroup {
+  font-weight: inherit;
 }
 h1 {
   font-size: clamp(24px, 2.25vw, 34px);
-  font-weight: 650;
-  letter-spacing: -1px;
+  letter-spacing: -0.45px;
   overflow-wrap: anywhere;
 }
 h2 {
   font-size: 20px;
-  font-weight: 650;
   letter-spacing: -0.45px;
 }
 h3 {
-  font-weight: 600;
   font-size: 16px;
   margin: 18px 0 8px;
 }
@@ -99,7 +98,6 @@ small,
 .source {
   font-size: 13px;
   color: var(--muted);
-  font-weight: 400;
   line-height: 1.5;
 }
 .source {
@@ -139,7 +137,6 @@ aside {
   color: white;
   font-size: 32px;
   letter-spacing: -1.35px;
-  font-weight: 650;
   padding: 27px 6px 30px;
 }
 .brand img {
@@ -148,7 +145,6 @@ aside {
 nav a {
   display: flex;
   align-items: center;
-  font-weight: 450;
   gap: 14px;
   font-size: 14.5px;
   padding: 13px 14px;
@@ -168,7 +164,6 @@ nav a:hover {
 nav a.active {
   background: #00876c;
   color: white;
-  font-weight: 550;
 }
 nav a.active svg {
   color: white;
@@ -191,7 +186,6 @@ aside hr {
   gap: 13px;
   align-items: center;
   font-size: 14px;
-  font-weight: 500;
   border-top: 1px solid #ffffff20;
 }
 .sidefoot small {
@@ -265,7 +259,6 @@ header {
   border-radius: 50%;
 }
 .tools a b {
-  font-weight: 650;
   background: #d9efe8;
   color: #047059;
   font-size: 17px;
@@ -314,7 +307,7 @@ header {
 .hero h2 {
   font-size: clamp(26px, 2.2vw, 36px);
   line-height: 1.2;
-  letter-spacing: -0.95px;
+  letter-spacing: -0.4px;
 }
 .hero p {
   font-size: 15.5px;
@@ -322,7 +315,6 @@ header {
   max-width: 425px;
   line-height: 1.58;
   margin: 12px 0 23px;
-  font-weight: 400;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -333,7 +325,6 @@ header {
 .textlink {
   justify-content: center;
   font-size: 14px;
-  font-weight: 600;
   line-height: 1.4;
   border-radius: 10px;
 }
@@ -454,7 +445,6 @@ i svg {
 .metrics strong {
   display: block;
   font-size: 26px;
-  font-weight: 650;
   margin-top: 5px;
   letter-spacing: -0.6px;
 }
@@ -466,7 +456,6 @@ i svg {
 .metrics strong span {
   color: var(--muted);
   font-size: 16px;
-  font-weight: 500;
 }
 .columns {
   grid-template-columns: minmax(0, 1.65fr) minmax(310px, 1fr);
@@ -511,7 +500,6 @@ i svg {
 }
 .today b {
   font-size: 15px;
-  font-weight: 600;
 }
 .today small {
   overflow: hidden;
@@ -562,7 +550,6 @@ i svg {
 .ring strong {
   position: relative;
   font-size: 19px;
-  font-weight: 650;
 }
 .bar {
   background: var(--line);
@@ -581,7 +568,6 @@ i svg {
   padding-top: 17px;
   color: var(--green);
   font-size: 14px;
-  font-weight: 550;
 }
 .countdown svg:last-child {
   margin-left: auto;
@@ -659,7 +645,6 @@ select {
 }
 summary {
   cursor: pointer;
-  font-weight: 550;
   font-size: 15px;
   white-space: pre-line;
 }
@@ -872,7 +857,6 @@ textarea {
 .numbers .current {
   border-color: var(--green);
   color: var(--green);
-  font-weight: 650;
 }
 .flagged:after {
   content: "";
@@ -895,7 +879,6 @@ textarea {
   display: grid;
   gap: 8px;
   font-size: 14px;
-  font-weight: 500;
 }
 input[type="checkbox"] {
   accent-color: var(--green);
