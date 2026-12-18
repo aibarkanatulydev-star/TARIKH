@@ -1,0 +1,38 @@
+{
+  "name": "tarikh",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/cache.mjs",
+    "preview": "vite preview",
+    "lint": "eslint src",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:browser": "node --experimental-strip-types tests/browser.mjs",
+    "format": "prettier --write src/*.tsx src/*.ts src/*.css tests/*.mjs scripts/*.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.0",
+    "idb-keyval": "^6.2.2",
+    "lucide-react": "^0.540.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.0",
+    "recharts": "^3.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5.0.0",
+    "eslint": "^9",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.9.2",
+    "typescript-eslint": "^8",
+    "vite": "^7.1.0"
+  }
+}
