@@ -34,7 +34,6 @@ import {
   Sun,
   Menu,
   X,
-  ChevronDown,
   CloudCheck,
   Download,
   Upload,
@@ -267,6 +266,19 @@ function App({ stored }: { stored: Data }) {
     [offline, ready] = useState(false);
   const { pathname } = useLocation(),
     navigate = useNavigate();
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const wide = window.matchMedia("(min-width: 1051px)");
+    const dismiss = () => toggle(false);
+    wide.addEventListener("change", dismiss);
+    closeButton.current?.focus();
+    return () => {
+      wide.removeEventListener("change", dismiss);
+      menuButton.current?.focus({ preventScroll: true });
+    };
+  }, [open]);
   const st = useMemo(() => statistics(data), [data]);
   const current = useRef(stored);
   const set = useCallback((change: SetStateAction<Data>) => {
@@ -296,11 +308,17 @@ function App({ stored }: { stored: Data }) {
   useEffect(() => {
     if ("serviceWorker" in navigator && import.meta.env.PROD)
       navigator.serviceWorker.ready.then(() => ready(true));
-    const close = (e: KeyboardEvent) => {
+    const keyboard = (e: KeyboardEvent) => {
+      document.documentElement.classList.add("keyboard");
       if (e.key === "Escape") toggle(false);
     };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    const pointer = () => document.documentElement.classList.remove("keyboard");
+    window.addEventListener("keydown", keyboard);
+    window.addEventListener("pointerdown", pointer, true);
+    return () => {
+      window.removeEventListener("keydown", keyboard);
+      window.removeEventListener("pointerdown", pointer, true);
+    };
   }, []);
   useEffect(() => {
     const r = data.active;
@@ -346,19 +364,22 @@ function App({ stored }: { stored: Data }) {
         : "Тақырыптар");
   return (
     <AppContext.Provider value={{ data, set, st, start }}>
-      {open && (
-        <button
-          aria-label="Жабу"
-          className="scrim"
-          onClick={() => toggle(false)}
-        />
-      )}
-      <aside className={open ? "open" : ""}>
-        <Link className="brand" to="/">
+      <div
+        className={"scrim" + (open ? " visible" : "")}
+        aria-hidden="true"
+        onClick={() => toggle(false)}
+      />
+      <aside
+        id="sidebar"
+        aria-label="Негізгі мәзір"
+        className={open ? "open" : ""}
+      >
+        <Link className="brand" to="/" onClick={() => toggle(false)}>
           <img src="./mark.svg" alt="" />
           Tarikh
         </Link>
         <button
+          ref={closeButton}
           aria-label="Мәзірді жабу"
           className="mobile close"
           onClick={() => toggle(false)}
@@ -368,7 +389,8 @@ function App({ stored }: { stored: Data }) {
         <nav>
           {pages.map(([path, label, Icon], i) => (
             <div key={path}>
-              {(i === 4 || i === 8) && <hr />}
+              {i === 4 && <small>Жаттығу</small>}
+              {i === 8 && <small>Жеке кабинет</small>}
               <NavLink
                 to={path}
                 className={({ isActive }) =>
@@ -392,12 +414,15 @@ function App({ stored }: { stored: Data }) {
           </div>
         </div>
       </aside>
-      <main>
+      <main inert={open}>
         <div className="canvas">
           <header>
             <div className="flex items-center gap-3">
               <button
                 className="mobile"
+                ref={menuButton}
+                aria-controls="sidebar"
+                aria-expanded={open}
                 aria-label="Мәзір"
                 onClick={() => toggle(true)}
               >
@@ -431,6 +456,7 @@ function App({ stored }: { stored: Data }) {
               )}
               <button
                 className="theme"
+                aria-pressed={data.profile.dark}
                 aria-label="Түсті ауыстыру"
                 onClick={() =>
                   set({
@@ -439,11 +465,11 @@ function App({ stored }: { stored: Data }) {
                   })
                 }
               >
-                {data.profile.dark ? <Sun /> : <Moon />}
+                <Sun aria-hidden="true" />
+                <Moon aria-hidden="true" />
               </button>
               <Link to="/settings" aria-label="Профиль">
                 <b>{name[0].toLocaleUpperCase("kk")}</b>
-                <ChevronDown size={16} />
               </Link>
             </div>
           </header>
@@ -458,31 +484,33 @@ function App({ stored }: { stored: Data }) {
               <ArrowRight />
             </Link>
           )}
-          <Routes>
-            {pages.map(([path, , , Component]) => (
-              <Route path={path} element={<Component />} key={path} />
-            ))}
-            <Route path="/topic/:id" element={<Lesson />} />
-            <Route
-              path="/session"
-              element={
-                data.active ? (
-                  <Session r={data.active} key={data.active.start} />
-                ) : (
-                  <Navigate
-                    to={
-                      data.logs.length
-                        ? "/result/" + data.logs.at(-1)!.start
-                        : "/"
-                    }
-                    replace
-                  />
-                )
-              }
-            />
-            <Route path="/result/:log" element={<Results />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <div className="page" key={pathname} data-path={pathname}>
+            <Routes>
+              {pages.map(([path, , , Component]) => (
+                <Route path={path} element={<Component />} key={path} />
+              ))}
+              <Route path="/topic/:id" element={<Lesson />} />
+              <Route
+                path="/session"
+                element={
+                  data.active ? (
+                    <Session r={data.active} key={data.active.start} />
+                  ) : (
+                    <Navigate
+                      to={
+                        data.logs.length
+                          ? "/result/" + data.logs.at(-1)!.start
+                          : "/"
+                      }
+                      replace
+                    />
+                  )
+                }
+              />
+              <Route path="/result/:log" element={<Results />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
         </div>
       </main>
     </AppContext.Provider>

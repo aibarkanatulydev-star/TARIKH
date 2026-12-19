@@ -19,18 +19,31 @@ import {
   Flame,
   Layers,
   Target,
+  SlidersHorizontal,
   Trophy,
   Clock3,
   CalendarPlus,
   Check,
+  Compass,
 } from "lucide-react";
-import { days, format, modes, pct, score, title, iso, cards } from "./model";
+import {
+  days,
+  format,
+  modes,
+  pct,
+  score,
+  title,
+  iso,
+  cards,
+  sections,
+  topics,
+} from "./model";
 import { Bar, Empty, Ring, TopicLink, useApp } from "./shared";
 
 function Metrics() {
   const { st, data } = useApp();
   return (
-    <div className="metrics">
+    <section className="metrics" aria-label="Оқу көрсеткіштері">
       {(
         [
           ["Меңгерілген тақырып", BookOpen, st.strong.length, "/ 55", "mint"],
@@ -41,11 +54,11 @@ function Metrics() {
             "",
             "blue",
           ],
-          ["Шешілген сұрақтар", CircleCheck, st.total, "", "violet"],
+          ["Шешілген сұрақтар", CircleCheck, st.total, "", "ocean"],
           ["Қатарынан оқыған", Flame, st.streak, "күн", "orange"],
         ] as const
       ).map(([name, Icon, n, label, color]) => (
-        <section key={name}>
+        <div className="metric" key={name}>
           <i className={color}>
             <Icon />
           </i>
@@ -55,19 +68,48 @@ function Metrics() {
               {n} <span>{label}</span>
             </strong>
           </div>
-        </section>
+        </div>
       ))}
-    </div>
+    </section>
   );
 }
+function Week() {
+  const { st } = useApp();
+  const today = new Date();
+  const current = (today.getDay() + 6) % 7;
+  return (
+    <ol className="week" aria-label="Осы аптадағы оқу күндері">
+      {["Дс", "Сс", "Ср", "Бс", "Жм", "Сб", "Жс"].map((day, i) => {
+        const date = new Date(today);
+        date.setDate(today.getDate() - current + i);
+        const key = iso(date.getTime());
+        const active = !!st.activity[key];
+        const label =
+          format(date.getTime()) + (active ? " · Сабақ оқылды" : "");
+        return (
+          <li
+            key={key}
+            aria-current={i === current ? "date" : undefined}
+            title={label}
+          >
+            <small>{day}</small>
+            <time dateTime={key} aria-label={label}>
+              {date.getDate()}
+              {active && <Check aria-hidden="true" />}
+            </time>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function Analysis() {
   const { data, st } = useApp();
-  const points = data.logs
-    .slice(-20)
-    .map((r, i) => ({
-      name: String(i + 1),
-      value: pct(score(r), r.ids.length),
-    }));
+  const points = data.logs.slice(-20).map((r, i) => ({
+    name: String(i + 1),
+    value: pct(score(r), r.ids.length),
+  }));
   return (
     <div className="columns">
       <section>
@@ -89,6 +131,7 @@ function Analysis() {
                 contentStyle={{ background: "var(--paper)" }}
               />
               <Area
+                isAnimationActive={false}
                 dataKey="value"
                 name="Нәтиже"
                 unit="%"
@@ -148,7 +191,7 @@ export function Home() {
       desc: cardCount
         ? cardCount + " карточканың уақыты келді"
         : "Күндер, тұлғалар мен терминдер",
-      color: "violet",
+      color: "ocean",
     },
     {
       to: "/tests",
@@ -162,6 +205,14 @@ export function Home() {
     <>
       <div className="hero">
         <div>
+          <div className="caption">
+            <Compass aria-hidden="true" />
+            {data.active
+              ? modes[data.active.mode]
+              : diag
+                ? modes.diagnostic
+                : sections[topics[next - 1].section]}
+          </div>
           <h2>
             {data.active
               ? "Тестті жалғастырыңыз"
@@ -171,9 +222,9 @@ export function Home() {
           </h2>
           <p>
             {data.active
-              ? modes[data.active.mode]
+              ? `Жауап берілген сұрақтар — ${Object.keys(data.active.answers).length} / ${data.active.ids.length}`
               : diag
-                ? "Диагностикалық тест тапсырып, дайындықты неден бастау керегін біліңіз."
+                ? "7 бөлімнен 20 сұраққа жауап беріп, қай тақырыптарды қайталау керегін біліңіз."
                 : title(next)}
           </p>
           {diag && !data.active ? (
@@ -202,6 +253,7 @@ export function Home() {
               <ChevronRight />
             </Link>
           </div>
+          <Week />
           {rows.map(({ to, icon: Icon, name, desc, color }, i) => {
             const content = (
               <>
@@ -234,7 +286,7 @@ export function Home() {
           <div className="spread">
             <h2>Күндік мақсат</h2>
             <Link aria-label="Мақсатты баптау" to="/settings">
-              <Target />
+              <SlidersHorizontal />
             </Link>
           </div>
           <div className="flex items-center gap-5">
@@ -255,7 +307,7 @@ export function Home() {
             <b className="green">{pct(st.strong.length, 55)}%</b>
           </div>
           <Bar n={pct(st.strong.length, 55)} />
-          <Link to="/plan" className="countdown">
+          <Link to={p.date ? "/plan" : "/settings"} className="countdown">
             {p.date ? (
               <>
                 <CalendarDays />
@@ -275,7 +327,7 @@ export function Home() {
           </Link>
         </section>
       </div>
-      <Analysis />
+      {!diag && <Analysis />}
     </>
   );
 }

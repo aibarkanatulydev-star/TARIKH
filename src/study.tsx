@@ -47,6 +47,7 @@ export function Topics() {
       <Filters {...f}>
         <button
           className={"ghost " + (only ? "marked" : "")}
+          aria-pressed={only}
           onClick={() => toggle(!only)}
         >
           <Star />
@@ -57,7 +58,7 @@ export function Topics() {
       {sections.map(
         (s, i) =>
           filtered.some((t) => t.section === i) && (
-            <section key={s}>
+            <section className="topics" key={s}>
               <h2>
                 {i}. {s}
               </h2>
@@ -67,10 +68,18 @@ export function Topics() {
                   <Link className="row" key={t.id} to={"/topic/" + t.id}>
                     <b className="num">{String(t.id).padStart(2, "0")}</b>
                     <span>
-                      {t.name}
-                      {data.stars.includes(t.id) && " ★"}
+                      {t.name.slice(0, title(t.id).length + 1)}
+                      {data.stars.includes(t.id) && (
+                        <Star size={16} fill="currentColor" />
+                      )}
+                      {t.name.length > title(t.id).length && (
+                        <small>{t.name.slice(title(t.id).length + 2)}</small>
+                      )}
                     </span>
-                    <small>{st.stats[t.id - 1].mastery}%</small>
+                    <small className="mastery">
+                      <Bar n={st.stats[t.id - 1].mastery} />
+                      {st.stats[t.id - 1].mastery}%
+                    </small>
                     <ChevronRight />
                   </Link>
                 ))}
@@ -429,7 +438,7 @@ export function Flashcards() {
   const c = list[0];
   return (
     <>
-      <div className="spread">
+      <div className="spread deck">
         <select
           aria-label="Санат"
           value={type}
@@ -450,14 +459,23 @@ export function Flashcards() {
           <button
             key={c.id}
             className={"flash " + (flipped ? "back" : "")}
+            aria-pressed={flipped}
             onClick={() => flip(!flipped)}
           >
-            <small>{c.type}</small>
-            <strong>{flipped ? c.back : c.front}</strong>
-            <span>
-              <RotateCw />
-              Аудару
-            </span>
+            {[c.front, c.back].map((text, side) => (
+              <span
+                className="face"
+                key={side}
+                aria-hidden={flipped !== Boolean(side)}
+              >
+                <small>{side ? "Жауап" : c.type}</small>
+                <strong>{text}</strong>
+                <span className="turn">
+                  <RotateCw size={18} />
+                  {side ? "Сұраққа оралу" : "Жауабын көру"}
+                </span>
+              </span>
+            ))}
           </button>
           {flipped && (
             <>

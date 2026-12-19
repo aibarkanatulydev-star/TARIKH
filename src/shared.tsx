@@ -28,21 +28,26 @@ export function useApp() {
 export function Bar({ n }: { n: number }) {
   return (
     <div className="bar">
-      <span style={{ width: Math.min(100, n) + "%" }} />
+      <span style={{ transform: `scaleX(${Math.min(100, n) / 100})` }} />
     </div>
   );
 }
 export function Ring({ n, label }: { n: number; label?: string }) {
   return (
-    <div
-      className="ring"
-      style={{
-        background:
-          "conic-gradient(var(--green) " +
-          Math.min(100, n) +
-          "%,var(--line) 0)",
-      }}
-    >
+    <div className="goal-ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="44" />
+        <circle
+          className="arc"
+          cx="50"
+          cy="50"
+          r="44"
+          pathLength="100"
+          strokeDasharray="100"
+          strokeDashoffset={100 - Math.min(n, 100)}
+          strokeLinecap={n ? "round" : "butt"}
+        />
+      </svg>
       <strong>{label || n + "%"}</strong>
     </div>
   );

@@ -13,7 +13,8 @@ import {
   BookOpen,
   Zap,
   ListRestart,
-  Sparkles,
+  SlidersHorizontal,
+  X,
   Pause,
   GraduationCap,
 } from "lucide-react";
@@ -29,12 +30,12 @@ import {
   type Question,
   type Mode,
 } from "./model";
-import { useApp, Empty, TopicLink, Sources, Ring } from "./shared";
+import { useApp, Empty, TopicLink, Sources, Ring, Bar } from "./shared";
 const configs = [
   ["topic", BookOpen, "Бір тақырыпты бекітіңіз"],
   ["mix", Shuffle, "Әртүрлі бөлімнен сұрақтар"],
   ["diagnostic", Target, "7 бөлім бойынша 20 сұрақ"],
-  ["personal", Sparkles, "Нәтижеңізге сай сұрақтар"],
+  ["personal", SlidersHorizontal, "Нәтижеңізге сай сұрақтар"],
   ["hard", Brain, "C деңгейіндегі тапсырмалар"],
   ["quick", Zap, "5 немесе 10 сұрақ"],
   ["errors", ListRestart, "Қате кеткен сұрақтарды қайталаңыз"],
@@ -46,10 +47,21 @@ export function Tests() {
   return (
     <div className="tiles">
       {configs.map(([key, Icon, desc]) => (
-        <section key={key}>
-          <Icon className="green" />
-          <h2>{modes[key]}</h2>
-          <p>{desc}</p>
+        <section
+          key={key}
+          className={
+            key === "diagnostic" ? "featured" : key === "errors" ? "retry" : ""
+          }
+        >
+          <div className="mode">
+            <i className="mint">
+              <Icon />
+            </i>
+            <div>
+              <h2>{modes[key]}</h2>
+              <p>{desc}</p>
+            </div>
+          </div>
           {key === "topic" && (
             <select
               aria-label="Тақырып"
@@ -84,8 +96,14 @@ export function Tests() {
               )
             }
           >
-            {key === "errors" && !st.errors.size ? "Қате жоқ" : "Бастау"}
-            <ArrowRight />
+            {key === "errors" && !st.errors.size ? (
+              "Қате жоқ"
+            ) : (
+              <>
+                Бастау
+                <ArrowRight />
+              </>
+            )}
           </button>
         </section>
       ))}
@@ -261,6 +279,7 @@ export function Session({ r }: { r: Run }) {
             </small>
             <button
               aria-label="Белгілеу"
+              aria-pressed={flagged}
               className={"ghost " + (flagged ? "marked" : "")}
               onClick={() =>
                 update({
@@ -274,33 +293,38 @@ export function Session({ r }: { r: Run }) {
               {flagged ? "Белгіленді" : "Белгілеу"}
             </button>
           </div>
-          <Context q={q} />
-          <h2 className="prompt">{q.prompt}</h2>
-          {r.order[index].map((v, j) => (
-            <button
-              className={
-                "answer " +
-                (locked && v === 0
-                  ? "correct"
-                  : answers[id] === v
-                    ? locked
-                      ? "incorrect"
-                      : "selected"
-                    : "")
-              }
-              disabled={locked}
-              key={v}
-              onClick={() => {
-                if (exam && Date.now() >= r.end) return finish();
-                update({ answers: { ...answers, [id]: v } });
-              }}
-            >
-              <b>{"ABCD"[j]}</b>
-              <span>{q.options[v]}</span>
-              {locked && v === 0 && <Check />}
-            </button>
-          ))}
-          {locked && <Explanation id={id} answer={answers[id]} />}
+          <Bar n={pct(ids.length - unanswered.length, ids.length)} />
+          <div key={id} className="question">
+            <Context q={q} />
+            <h2 className="prompt">{q.prompt}</h2>
+            {r.order[index].map((v, j) => (
+              <button
+                className={
+                  "answer " +
+                  (locked && v === 0
+                    ? "correct"
+                    : answers[id] === v
+                      ? locked
+                        ? "incorrect"
+                        : "selected"
+                      : "")
+                }
+                aria-pressed={answers[id] === v}
+                disabled={locked}
+                key={v}
+                onClick={() => {
+                  if (exam && Date.now() >= r.end) return finish();
+                  update({ answers: { ...answers, [id]: v } });
+                }}
+              >
+                <b>{"ABCD"[j]}</b>
+                <span>{q.options[v]}</span>
+                {locked && v === 0 && <Check />}
+                {locked && v !== 0 && answers[id] === v && <X />}
+              </button>
+            ))}
+            {locked && <Explanation id={id} answer={answers[id]} />}
+          </div>
           <div className="spread mt-6">
             <button
               className="ghost"
@@ -340,6 +364,7 @@ export function Session({ r }: { r: Run }) {
                   (flags.includes(x) ? "flagged" : "")
                 }
                 key={x}
+                aria-current={i === index ? "step" : undefined}
                 onClick={() => go(i)}
               >
                 {i + 1}

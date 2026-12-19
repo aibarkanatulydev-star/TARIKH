@@ -229,6 +229,7 @@ export function statistics(data: Data) {
     hits,
     total,
     count,
+    activity,
     right,
     streak,
     weak,
